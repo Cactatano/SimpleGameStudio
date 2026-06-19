@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>SimpleGameStudio (SGS) — crie jogos no celular</title>
+<meta name="description" content="Crie jogos 2D para celular com código simples em português. Sem blocos, sem complicação." />
+<meta name="theme-color" content="#14161F" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314161F%22/><text x=%2250%22 y=%2266%22 font-size=%2250%22 text-anchor=%22middle%22 fill=%22%23FFB648%22 font-family=%22sans-serif%22 font-weight=%22bold%22>S</text></svg>" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+<style>
+/* ============================================================
+   SimpleGameStudio (SGS) — estilos principais
+   Paleta: oficina noturna, luz de marquise.
+   ============================================================ */
+
+:root{
+  --bg: #14161F;
+  --bg-panel: #1B1E2C;
+  --bg-panel-2: #21253A;
+  --bg-raised: #272C44;
+  --border: #2D3148;
+  --border-soft: #23273B;
+
+  --amber: #FFB648;
+  --amber-dim: #B97F2C;
+  --amber-glow: rgba(255, 182, 72, 0.35);
+
+  --cyan: #5EEAD4;
+  --cyan-dim: #2F9C8C;
+
+  --danger: #FF6B6B;
+  --success: #6BFFB0;
+
+  --text: #F2F0EA;
+  --text-muted: #8B90A8;
+  --text-faint: #5C6080;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  --shadow-soft: 0 8px 24px rgba(0,0,0,0.35);
+  --nav-h: 64px;
+}
+
+*{ box-sizing: border-box; }
+html, body{ height: 100%; }
+
+body{
+  margin: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(255,182,72,0.06), transparent 40%),
+    radial-gradient(circle at 100% 30%, rgba(94,234,212,0.05), transparent 45%);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button, input, textarea{ font-family: inherit; }
+
+::selection{ background: var(--amber-glow); color: var(--text); }
+
+/* Scrollbars discretos */
+*::-webkit-scrollbar{ width: 8px; height: 8px; }
+*::-webkit-scrollbar-track{ background: transparent; }
+*::-webkit-scrollbar-thumb{ background: var(--border); border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover{ background: var(--text-faint); }
+
+/* ------------------------------------------------------------
+   App shell
+   ------------------------------------------------------------ */
+
+.app{
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+}
+
+/* Top bar */
+.topbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+  background: linear-gradient(180deg, rgba(27,30,44,0.9), rgba(27,30,44,0.6));
+  backdrop-filter: blur(6px);
+}
+
+.brand{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark{
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--amber), var(--amber-dim));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: #1A1206;
+  box-shadow: 0 0 0 1px rgba(255,182,72,0.3), 0 6px 16px var(--amber-glow);
+  flex-shrink: 0;
+}
+
+.brand-text{ line-height: 1.1; }
+.brand-text strong{
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  display: block;
+}
+.brand-text span{
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.topbar-actions{ display: flex; gap: 8px; align-items: center; }
+
+.icon-btn{
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, transform .1s;
+}
+.icon-btn:hover{ color: var(--text); border-color: var(--text-faint); }
+.icon-btn:active{ transform: scale(0.93); }
+.icon-btn svg{ width: 16px; height: 16px; }
+
+/* Views (tabs content) */
+.views{
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.view{
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+}
+.view.active{ display: flex; }
+
+/* ------------------------------------------------------------
+   Bottom nav (mobile-first, sempre visível)
+   ------------------------------------------------------------ */
+
+.bottomnav{
+  display: flex;
+  height: var(--nav-h);
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-panel);
+}
+
+.nav-btn{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  position: relative;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  transition: color .15s;
+}
+.nav-btn svg{ width: 20px; height: 20px; }
+.nav-btn.active{ color: var(--amber); }
+.nav-btn.active::before{
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.nav-btn:active{ opacity: .7; }
+
+/* ------------------------------------------------------------
+   Editor de código
+   ------------------------------------------------------------ */
+
+.editor-view{ position: relative; }
+
+.editor-toolbar{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.editor-toolbar .file-tag{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-panel-2);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+
+.editor-toolbar .toolbar-right{ display: flex; gap: 8px; }
+
+.editor-wrap{
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.editor-wrap .CodeMirror{
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--text);
+  padding: 4px 0;
+}
+.editor-wrap .CodeMirror-gutters{
+  background: var(--bg);
+  border-right: 1px solid var(--border-soft);
+}
+.editor-wrap .CodeMirror-linenumber{ color: var(--text-faint); }
+.editor-wrap .CodeMirror-cursor{ border-left: 2px solid var(--amber); }
+.editor-wrap .cm-keyword{ color: var(--cyan); }
+.editor-wrap .cm-string{ color: var(--success); }
+.editor-wrap .cm-number{ color: var(--amber); }
+.editor-wrap .cm-comment{ color: var(--text-faint); font-style: italic; }
+.editor-wrap .cm-property{ color: #C9CDE8; }
+.editor-wrap .cm-def{ color: var(--amber); }
+
+.run-fab{
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+  color: #1A1206;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px var(--amber-glow), 0 0 0 1px rgba(255,182,72,0.25);
+  transition: transform .12s;
+  z-index: 5;
+}
+.run-fab:active{ transform: scale(0.96); }
+.run-fab svg{ width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------
+   Tela "Jogo" — moldura de celular
+   ------------------------------------------------------------ */
+
+.game-view{
+  align-items: center;
+  justify-content: flex-start;
+  padding: 18px 16px 10px;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.phone-frame{
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 9 / 18.5;
+  background: #05060A;
+  border-radius: 34px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.02) inset,
+    0 20px 50px rgba(0,0,0,0.5),
+    0 0 40px rgba(255,182,72,0.05);
+  position: relative;
+  flex-shrink: 0;
+}
+.phone-frame::before{
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 6px;
+  border-radius: 4px;
+  background: #14161F;
+  z-index: 3;
+}
+.phone-screen{
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0B0D14;
+  position: relative;
+}
+.phone-screen iframe{
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.game-placeholder{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-faint);
+}
+.game-placeholder svg{ width: 30px; height: 30px; opacity: .5; }
+.game-placeholder p{ font-size: 12.5px; margin: 0; max-width: 200px; line-height: 1.5; }
+
+.game-controls{
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.console-panel{
+  width: 100%;
+  max-width: 320px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  max-height: 110px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.console-panel .console-line{ padding: 2px 0; word-break: break-word; }
+.console-panel .console-line.err{ color: var(--danger); }
+.console-panel .console-empty{ color: var(--text-faint); font-style: italic; }
+
+/* ------------------------------------------------------------
+   Botões genéricos
+   ------------------------------------------------------------ */
+
+.btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-panel-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.btn svg{ width: 14px; height: 14px; }
+.btn:hover{ border-color: var(--text-faint); }
+.btn:active{ transform: scale(0.96); }
+.btn-primary{
+  background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+  border: none;
+  color: #1A1206;
+  font-weight: 700;
+}
+.btn-ghost{ background: none; border: 1px solid var(--border); color: var(--text-muted); }
+.btn-sm{ padding: 6px 12px; font-size: 12px; }
+
+/* ------------------------------------------------------------
+   Tutoriais
+   ------------------------------------------------------------ */
+
+.tutorials-view{ overflow-y: auto; padding: 18px 16px 28px; }
+
+.tutorials-header{ margin-bottom: 16px; }
+.tutorials-header h2{
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+.tutorials-header p{
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tutorial-card{
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: border-color .15s, transform .1s;
+}
+.tutorial-card:active{ transform: scale(0.99); }
+.tutorial-card:hover{ border-color: var(--amber-dim); }
+
+.tutorial-card-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.tutorial-card-top h3{
+  font-family: var(--font-display);
+  font-size: 15px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tutorial-level{
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel-2);
+  color: var(--cyan);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tutorial-card p{
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.tutorial-tags{ display: flex; gap: 6px; flex-wrap: wrap; }
+.tutorial-tag{
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-faint);
+  background: var(--bg-raised);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Painel de detalhe do tutorial (passos) */
+.tutorial-detail{
+  position: fixed;
+  inset: 0;
+  background: rgba(10,11,16,0.85);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+}
+.tutorial-detail.open{ display: flex; }
+.tutorial-detail-sheet{
+  width: 100%;
+  max-height: 82vh;
+  background: var(--bg-panel);
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid var(--border);
+  padding: 18px 18px 22px;
+  overflow-y: auto;
+  animation: sheet-up .18s ease-out;
+}
+@keyframes sheet-up{ from{ transform: translateY(16px); opacity:0; } to{ transform: translateY(0); opacity:1; } }
+
+.sheet-handle{
+  width: 36px; height: 4px; border-radius: 4px;
+  background: var(--border); margin: 0 auto 16px;
+}
+.tutorial-detail-sheet h3{
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+.tutorial-detail-sheet .level{
+  color: var(--cyan); font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  margin-bottom: 14px; display:block;
+}
+.steps-list{ margin: 0 0 18px; padding: 0; list-style: none; }
+.steps-list li{
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.steps-list li .num{
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+}
+.tutorial-detail-actions{ display: flex; gap: 10px; }
+
+/* ------------------------------------------------------------
+   Assistente IA
+   ------------------------------------------------------------ */
+
+.assistant-view{ min-height: 0; }
+
+.assistant-header{
+  padding: 16px 16px 10px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.assistant-header h2{
+  font-family: var(--font-display);
+  font-size: 17px;
+  margin: 0 0 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.assistant-header p{
+  color: var(--text-muted);
+  font-size: 12px;
+  margin: 0;
+}
+.dot-live{
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+  display: inline-block;
+}
+
+.chat-scroll{
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg{
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.msg.bot{
+  align-self: flex-start;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-bottom-left-radius: 4px;
+}
+.msg.user{
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+  color: #1A1206;
+  font-weight: 500;
+  border-bottom-right-radius: 4px;
+}
+.msg code{
+  font-family: var(--font-mono);
+  background: rgba(0,0,0,0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.msg pre{
+  font-family: var(--font-mono);
+  background: #0B0D14;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.msg .insert-btn{
+  margin-top: 6px;
+}
+.msg.typing{
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 12px 16px;
+}
+.typing-dot{
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text-faint);
+  animation: blink 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2){ animation-delay: .15s; }
+.typing-dot:nth-child(3){ animation-delay: .3s; }
+@keyframes blink{ 0%, 80%, 100%{ opacity: .25; } 40%{ opacity: 1; } }
+
+.chat-input-row{
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+.chat-input-row textarea{
+  flex: 1;
+  resize: none;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  max-height: 90px;
+}
+.chat-input-row textarea:focus{ outline: none; border-color: var(--amber-dim); }
+.chat-send{
+  width: 40px; height: 40px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: linear-gradient(135deg, var(--amber), var(--amber-dim));
+  color: #1A1206;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.chat-send svg{ width: 16px; height: 16px; }
+.chat-send:active{ transform: scale(0.92); }
+
+.chat-suggestions{
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.chip{
+  font-size: 11.5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chip:active{ opacity: .7; }
+
+/* Focus visível para acessibilidade */
+a:focus-visible, button:focus-visible, textarea:focus-visible, .tutorial-card:focus-visible{
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* Telas largas: editor e celular lado a lado */
+@media (min-width: 900px){
+  .views{ display: block; }
+
+  .editor-view.active ~ .nav-btn{ }
+
+  .game-view{
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 36px;
+    gap: 28px;
+  }
+  .phone-frame{ max-width: 280px; }
+
+  .tutorials-view{ padding: 28px max(16px, calc(50% - 360px)); }
+  .tutorial-detail{ align-items: center; justify-content: center; }
+  .tutorial-detail-sheet{
+    max-width: 440px;
+    border-radius: 22px;
+    max-height: 76vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============== TOP BAR ============== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SGS</div>
+      <div class="brand-text">
+        <strong>SimpleGameStudio</strong>
+        <span>crie jogos no seu código, no seu celular</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnNovo" title="Novo projeto" aria-label="Novo projeto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============== VIEWS ============== -->
+  <main class="views">
+
+    <!-- ---------- Código ---------- -->
+    <section class="view editor-view active" id="view-codigo">
+      <div class="editor-toolbar">
+        <span class="file-tag">meu-jogo.js</span>
+        <div class="toolbar-right">
+          <button class="btn btn-ghost btn-sm" id="btnFormatar" title="Limpar espaçamento">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+            organizar
+          </button>
+        </div>
+      </div>
+      <div class="editor-wrap">
+        <textarea id="editor"></textarea>
+      </div>
+      <button class="run-fab" id="btnExecutar">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Executar
+      </button>
+    </section>
+
+    <!-- ---------- Jogo (preview) ---------- -->
+    <section class="view game-view" id="view-jogo">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="game-placeholder" id="gamePlaceholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="18" r="0.5"/></svg>
+            <p>Escreva seu código na aba "Código" e toque em Executar para ver o jogo aqui.</p>
+          </div>
+          <iframe id="gameFrame" sandbox="allow-scripts" title="Pré-visualização do jogo" style="visibility:hidden;"></iframe>
+        </div>
+      </div>
+      <div class="game-controls">
+        <button class="btn btn-primary" id="btnReiniciar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+          Reiniciar
+        </button>
+        <button class="btn btn-ghost" id="btnIrParaCodigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
+          Editar código
+        </button>
+      </div>
+      <div class="console-panel" id="consolePanel">
+        <div class="console-empty">A saída do seu código aparece aqui.</div>
+      </div>
+    </section>
+
+    <!-- ---------- Tutoriais ---------- -->
+    <section class="view tutorials-view" id="view-tutoriais">
+      <div class="tutorials-header">
+        <h2>Tutoriais</h2>
+        <p>Comece por aqui. Toque em um card pra ver os passos e carregar o código pronto no editor.</p>
+      </div>
+      <div id="listaTutoriais"></div>
+    </section>
+
+    <!-- ---------- Assistente ---------- -->
+    <section class="view assistant-view" id="view-assistente">
+      <div class="assistant-header">
+        <h2><span class="dot-live"></span> Assistente SGS</h2>
+        <p>Tire dúvidas sobre seu código. Gratuito, sem login.</p>
+      </div>
+      <div class="chat-scroll" id="chatScroll"></div>
+      <div class="chat-suggestions" id="chatSugestoes">
+        <button class="chip" data-msg="Como faço meu personagem pular?">como faço pular?</button>
+        <button class="chip" data-msg="Como adiciono um inimigo que se move sozinho?">inimigo que se move</button>
+        <button class="chip" data-msg="Meu código deu erro, pode me ajudar a entender por quê?">deu erro no meu código</button>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" rows="1" placeholder="Pergunte alguma coisa sobre seu jogo..."></textarea>
+        <button class="chat-send" id="btnEnviarChat" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============== BOTTOM NAV ============== -->
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-view="codigo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+      Código
+    </button>
+    <button class="nav-btn" data-view="jogo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/></svg>
+      Jogo
+    </button>
+    <button class="nav-btn" data-view="tutoriais">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c0 1.1 2.7 2 6 2s6-.9 6-2v-5"/></svg>
+      Tutoriais
+    </button>
+    <button class="nav-btn" data-view="assistente">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Assistente
+    </button>
+  </nav>
+
+</div>
+
+<!-- ============== Painel de detalhe do tutorial ============== -->
+<div class="tutorial-detail" id="tutorialDetail">
+  <div class="tutorial-detail-sheet">
+    <div class="sheet-handle"></div>
+    <span class="level" id="detalheNivel"></span>
+    <h3 id="detalheTitulo"></h3>
+    <ul class="steps-list" id="detalhePassos"></ul>
+    <div class="tutorial-detail-actions">
+      <button class="btn btn-primary" id="btnCarregarTutorial">Carregar no editor</button>
+      <button class="btn btn-ghost" id="btnFecharTutorial">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Código-fonte do motor do jogo: fica guardado como texto puro
+     (type="text/plain") pra não rodar aqui na página principal,
+     só é repassado pro iframe isolado quando o jogo é executado. -->
+<script type="text/plain" id="sgs-engine-source">
+/* ============================================================
+   SGS Engine — o motor por trás do SimpleGameStudio
+   ------------------------------------------------------------
+   Este arquivo roda DENTRO do iframe de preview, junto com o
+   código que a pessoa escreveu. Ele expõe o objeto global `sgs`
+   com comandos simples em português.
+
+   Não é necessário entender este arquivo para criar jogos:
+   ele é a "fundação" que os tutoriais e o assistente usam.
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  // ----------------------------------------------------------
+  // Captura de erros e console -> repassa para a janela pai
+  // ----------------------------------------------------------
+  function enviarParaPai(tipo, dados) {
+    try {
+      window.parent.postMessage({ origem: "sgs-preview", tipo, dados }, "*");
+    } catch (e) { /* silencioso */ }
+  }
+
+  window.addEventListener("error", function (ev) {
+    enviarParaPai("erro", { mensagem: ev.message, linha: ev.lineno });
+  });
+
+  const _logOriginal = console.log;
+  console.log = function (...args) {
+    enviarParaPai("log", { mensagem: args.map(String).join(" ") });
+    _logOriginal.apply(console, args);
+  };
+
+  // ----------------------------------------------------------
+  // Canvas base
+  // ----------------------------------------------------------
+  const LARGURA = 360;
+  const ALTURA = 640;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = LARGURA;
+  canvas.height = ALTURA;
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.style.display = "block";
+  canvas.style.touchAction = "none";
+  document.body.style.margin = "0";
+  document.body.style.overflow = "hidden";
+  document.body.style.background = "#0B0D14";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+
+  // ----------------------------------------------------------
+  // Estado interno
+  // ----------------------------------------------------------
+  let corFundo = "#0B0D14";
+  let imagemFundo = null;
+  const objetos = [];
+  const callbacksQuadro = [];
+  const teclasApertadas = {};
+  const ouvintesTecla = []; // { tecla, fn, tipo: 'segurando' | 'pressionou' }
+  const ouvintesToque = [];
+  let pontuacaoAtual = 0;
+  let mostrarHud = false;
+  let rodando = true;
+  let fimDeJogoMsg = null;
+  let idContador = 0;
+
+  const MAPA_TECLAS = {
+    cima: ["ArrowUp", "w", "W"],
+    baixo: ["ArrowDown", "s", "S"],
+    esquerda: ["ArrowLeft", "a", "A"],
+    direita: ["ArrowRight", "d", "D"],
+    espaco: [" ", "Spacebar"],
+  };
+
+  function nomeLogicoDaTecla(teclaEvento) {
+    for (const nome in MAPA_TECLAS) {
+      if (MAPA_TECLAS[nome].includes(teclaEvento)) return nome;
+    }
+    return null;
+  }
+
+  window.addEventListener("keydown", function (e) {
+    const nome = nomeLogicoDaTecla(e.key);
+    if (nome) {
+      if (!teclasApertadas[nome]) {
+        ouvintesTecla
+          .filter((o) => o.tecla === nome && o.tipo === "pressionou")
+          .forEach((o) => o.fn());
+      }
+      teclasApertadas[nome] = true;
+      e.preventDefault();
+    }
+  });
+  window.addEventListener("keyup", function (e) {
+    const nome = nomeLogicoDaTecla(e.key);
+    if (nome) teclasApertadas[nome] = false;
+  });
+
+  function coordenadasDoEvento(e) {
+    const rect = canvas.getBoundingClientRect();
+    const ponto = e.touches && e.touches[0] ? e.touches[0] : e;
+    const x = ((ponto.clientX - rect.left) / rect.width) * LARGURA;
+    const y = ((ponto.clientY - rect.top) / rect.height) * ALTURA;
+    return { x, y };
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    const { x, y } = coordenadasDoEvento(e);
+    ouvintesToque.forEach((fn) => fn(x, y));
+  });
+
+  // ----------------------------------------------------------
+  // Classe interna de objeto de jogo (sprite)
+  // ----------------------------------------------------------
+  class ObjetoSGS {
+    constructor(opcoes) {
+      idContador += 1;
+      this.id = idContador;
+      this.forma = opcoes.forma || "retangulo"; // retangulo | circulo | texto | emoji
+      this.x = opcoes.x ?? 0;
+      this.y = opcoes.y ?? 0;
+      this.largura = opcoes.largura ?? 40;
+      this.altura = opcoes.altura ?? 40;
+      this.cor = opcoes.cor || "#FFB648";
+      this.texto = opcoes.texto || opcoes.emoji || "";
+      this.tamanhoTexto = opcoes.tamanhoTexto || (this.forma === "emoji" ? this.largura : 16);
+      this.rotacao = opcoes.rotacao || 0;
+      this.visivel = true;
+      this.dados = opcoes.dados || {}; // espaço livre pra pessoa guardar o que quiser
+      objetos.push(this);
+    }
+
+    mover(dx, dy) {
+      this.x += dx;
+      this.y += dy;
+      return this;
+    }
+
+    definirPosicao(x, y) {
+      this.x = x;
+      this.y = y;
+      return this;
+    }
+
+    colideCom(outro) {
+      if (!outro || !this.visivel || !outro.visivel) return false;
+      return (
+        this.x < outro.x + outro.largura &&
+        this.x + this.largura > outro.x &&
+        this.y < outro.y + outro.altura &&
+        this.y + this.altura > outro.y
+      );
+    }
+
+    dentroDaTela() {
+      return (
+        this.x + this.largura > 0 &&
+        this.x < LARGURA &&
+        this.y + this.altura > 0 &&
+        this.y < ALTURA
+      );
+    }
+
+    destruir() {
+      this.visivel = false;
+      const i = objetos.indexOf(this);
+      if (i >= 0) objetos.splice(i, 1);
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Desenho de cada quadro
+  // ----------------------------------------------------------
+  function desenharObjeto(o) {
+    if (!o.visivel) return;
+    ctx.save();
+    ctx.translate(o.x + o.largura / 2, o.y + o.altura / 2);
+    if (o.rotacao) ctx.rotate((o.rotacao * Math.PI) / 180);
+
+    if (o.forma === "retangulo") {
+      ctx.fillStyle = o.cor;
+      ctx.fillRect(-o.largura / 2, -o.altura / 2, o.largura, o.altura);
+    } else if (o.forma === "circulo") {
+      ctx.fillStyle = o.cor;
+      ctx.beginPath();
+      ctx.arc(0, 0, o.largura / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (o.forma === "emoji") {
+      ctx.font = `${o.tamanhoTexto}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(o.texto, 0, 0);
+    } else if (o.forma === "texto") {
+      ctx.fillStyle = o.cor;
+      ctx.font = `bold ${o.tamanhoTexto}px 'Inter', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(o.texto, 0, 0);
+    }
+    ctx.restore();
+  }
+
+  function desenharHud() {
+    if (!mostrarHud) return;
+    ctx.save();
+    ctx.font = "bold 22px 'Space Grotesk', sans-serif";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = "rgba(0,0,0,0.6)";
+    ctx.shadowBlur = 6;
+    ctx.fillText("Pontos: " + pontuacaoAtual, 14, 14);
+    ctx.restore();
+  }
+
+  function desenharFimDeJogo() {
+    if (!fimDeJogoMsg) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(10,11,16,0.78)";
+    ctx.fillRect(0, 0, LARGURA, ALTURA);
+    ctx.fillStyle = "#FFB648";
+    ctx.font = "bold 26px 'Space Grotesk', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(fimDeJogoMsg, LARGURA / 2, ALTURA / 2 - 14);
+    ctx.fillStyle = "#8B90A8";
+    ctx.font = "13px 'Inter', sans-serif";
+    ctx.fillText("toque em reiniciar para jogar de novo", LARGURA / 2, ALTURA / 2 + 18);
+    ctx.restore();
+  }
+
+  function loop() {
+    if (!rodando) return;
+    ctx.clearRect(0, 0, LARGURA, ALTURA);
+
+    if (imagemFundo) {
+      ctx.drawImage(imagemFundo, 0, 0, LARGURA, ALTURA);
+    } else {
+      ctx.fillStyle = corFundo;
+      ctx.fillRect(0, 0, LARGURA, ALTURA);
+    }
+
+    if (!fimDeJogoMsg) {
+      // teclas seguradas
+      ouvintesTecla
+        .filter((o) => o.tipo === "segurando" && teclasApertadas[o.tecla])
+        .forEach((o) => o.fn());
+
+      // callbacks de cada quadro
+      callbacksQuadro.forEach((fn) => {
+        try {
+          fn();
+        } catch (e) {
+          enviarParaPai("erro", { mensagem: e.message });
+          rodando = false;
+        }
+      });
+    }
+
+    objetos.forEach(desenharObjeto);
+    desenharHud();
+    desenharFimDeJogo();
+
+    if (rodando) requestAnimationFrame(loop);
+  }
+
+  // ----------------------------------------------------------
+  // API pública: window.sgs
+  // ----------------------------------------------------------
+  window.sgs = {
+    tela: { largura: LARGURA, altura: ALTURA },
+
+    fundo(cor) {
+      corFundo = cor;
+      imagemFundo = null;
+    },
+
+    fundoImagem(url) {
+      const img = new Image();
+      img.onload = () => { imagemFundo = img; };
+      img.src = url;
+    },
+
+    criar(opcoes) {
+      return new ObjetoSGS(opcoes || {});
+    },
+
+    quandoTecla(tecla, fn, opcoesTipo) {
+      const tipo = opcoesTipo === "pressionou" ? "pressionou" : "segurando";
+      ouvintesTecla.push({ tecla, fn, tipo });
+    },
+
+    quandoToque(fn) {
+      ouvintesToque.push(fn);
+    },
+
+    aCadaQuadro(fn) {
+      callbacksQuadro.push(fn);
+    },
+
+    pontuacao(valor) {
+      if (typeof valor === "number") pontuacaoAtual = valor;
+      return pontuacaoAtual;
+    },
+
+    somarPontos(valor) {
+      pontuacaoAtual += valor ?? 1;
+      return pontuacaoAtual;
+    },
+
+    mostrarPontuacao(mostrar = true) {
+      mostrarHud = mostrar !== false;
+    },
+
+    fim(mensagem) {
+      fimDeJogoMsg = mensagem || "Fim de jogo";
+      enviarParaPai("fim", { mensagem: fimDeJogoMsg, pontuacao: pontuacaoAtual });
+    },
+
+    reiniciado() {
+      return fimDeJogoMsg === null;
+    },
+
+    aleatorio(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    },
+
+    timer(segundos, fn, repetir) {
+      const ms = segundos * 1000;
+      if (repetir) {
+        return setInterval(fn, ms);
+      }
+      return setTimeout(fn, ms);
+    },
+
+    pararTimer(id) {
+      clearTimeout(id);
+      clearInterval(id);
+    },
+
+    // Som simples via WebAudio, sem precisar de arquivos externos
+    som(frequencia = 440, duracaoMs = 120, tipoOnda = "square") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctxAudio = window._sgsAudioCtx || (window._sgsAudioCtx = new AudioCtx());
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = tipoOnda;
+        osc.frequency.value = frequencia;
+        gain.gain.setValueAtTime(0.08, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + duracaoMs / 1000);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start();
+        osc.stop(ctxAudio.currentTime + duracaoMs / 1000);
+      } catch (e) { /* áudio é opcional, ignora se o navegador bloquear */ }
+    },
+
+    todosOsObjetos() {
+      return objetos.slice();
+    },
+  };
+
+  enviarParaPai("pronto", {});
+  requestAnimationFrame(loop);
+})();
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+<script>
+/* ============================================================
+   Tutoriais do SimpleGameStudio
+   Cada tutorial tem: título, nível, descrição, passos e o
+   código completo que é carregado no editor.
+   ============================================================ */
+
+const SGS_TUTORIAIS = [
+  {
+    id: "primeiro-jogo",
+    titulo: "Seu primeiro jogo",
+    nivel: "Iniciante",
+    tags: ["sgs.criar", "sgs.quandoTecla", "movimento"],
+    descricao: "Um quadrado que você controla com as setas. O ponto de partida de tudo.",
+    passos: [
+      "sgs.fundo() pinta a tela inteira de uma cor.",
+      "sgs.criar() coloca um objeto na tela: você escolhe forma, posição, tamanho e cor.",
+      "sgs.quandoTecla() liga uma tecla a uma ação. Aqui, as setas movem o objeto.",
+    ],
+    codigo: `// Seu primeiro jogo: um quadrado que anda pela tela
+
+sgs.fundo("#14161F");
+
+const jogador = sgs.criar({
+  forma: "retangulo",
+  x: 160,
+  y: 300,
+  largura: 40,
+  altura: 40,
+  cor: "#FFB648"
+});
+
+// As setas (ou WASD) movem o jogador a cada quadro
+sgs.quandoTecla("esquerda", () => jogador.mover(-4, 0));
+sgs.quandoTecla("direita", () => jogador.mover(4, 0));
+sgs.quandoTecla("cima", () => jogador.mover(0, -4));
+sgs.quandoTecla("baixo", () => jogador.mover(0, 4));
+`,
+  },
+
+  {
+    id: "pega-moedas",
+    titulo: "Pega-moedas",
+    nivel: "Fácil",
+    tags: ["colideCom", "pontuacao", "aleatorio"],
+    descricao: "Colete moedas que aparecem em posições aleatórias e veja sua pontuação subir.",
+    passos: [
+      "sgs.mostrarPontuacao() liga o placar no canto da tela.",
+      "sgs.aleatorio(min, max) sorteia um número, ótimo pra posições novas.",
+      "objeto.colideCom(outro) verifica se dois objetos se tocaram.",
+      "sgs.somarPontos() aumenta o placar quando algo bom acontece.",
+    ],
+    codigo: `// Pega-moedas: ande até a moeda pra ganhar pontos
+
+sgs.fundo("#14161F");
+sgs.mostrarPontuacao(true);
+
+const jogador = sgs.criar({
+  forma: "circulo",
+  x: 160, y: 500,
+  largura: 36, altura: 36,
+  cor: "#5EEAD4"
+});
+
+let moeda = sgs.criar({
+  forma: "emoji",
+  texto: "🪙",
+  x: sgs.aleatorio(20, 300),
+  y: sgs.aleatorio(60, 400),
+  largura: 30, altura: 30
+});
+
+sgs.quandoTecla("esquerda", () => jogador.mover(-5, 0));
+sgs.quandoTecla("direita", () => jogador.mover(5, 0));
+sgs.quandoTecla("cima", () => jogador.mover(0, -5));
+sgs.quandoTecla("baixo", () => jogador.mover(0, 5));
+
+sgs.aCadaQuadro(() => {
+  if (jogador.colideCom(moeda)) {
+    sgs.somarPontos(1);
+    sgs.som(880, 100);
+    moeda.definirPosicao(sgs.aleatorio(20, 300), sgs.aleatorio(60, 400));
+  }
+
+  if (sgs.pontuacao() >= 10) {
+    sgs.fim("Você venceu! 🎉");
+  }
+});
+`,
+  },
+
+  {
+    id: "desviar-obstaculos",
+    titulo: "Desviar dos obstáculos",
+    nivel: "Fácil",
+    tags: ["timer", "sgs.fim", "dentroDaTela"],
+    descricao: "Obstáculos caem do topo da tela. Desvie deles pelo maior tempo possível.",
+    passos: [
+      "sgs.timer() repete uma ação de tempos em tempos (aqui, cria obstáculos novos).",
+      "objeto.dentroDaTela() avisa quando algo saiu da área visível, ótimo pra limpar objetos.",
+      "sgs.fim() encerra o jogo e mostra uma mensagem.",
+    ],
+    codigo: `// Desviar dos obstáculos: sobreviva o máximo de tempo possível
+
+sgs.fundo("#14161F");
+sgs.mostrarPontuacao(true);
+
+const jogador = sgs.criar({
+  forma: "retangulo",
+  x: 160, y: 540,
+  largura: 38, altura: 38,
+  cor: "#FFB648"
+});
+
+let obstaculos = [];
+
+sgs.quandoTecla("esquerda", () => jogador.mover(-5, 0));
+sgs.quandoTecla("direita", () => jogador.mover(5, 0));
+
+// a cada 0.8s, um novo obstáculo cai do topo
+sgs.timer(0.8, () => {
+  const novo = sgs.criar({
+    forma: "retangulo",
+    x: sgs.aleatorio(0, 320),
+    y: -30,
+    largura: 30, altura: 30,
+    cor: "#FF6B6B"
+  });
+  obstaculos.push(novo);
+}, true);
+
+sgs.aCadaQuadro(() => {
+  sgs.somarPontos(1); // pontos por sobreviver
+
+  obstaculos.forEach((o) => {
+    o.mover(0, 4);
+    if (jogador.colideCom(o)) {
+      sgs.fim("Você bateu! Pontos: " + sgs.pontuacao());
+    }
+  });
+
+  // remove obstáculos que já saíram da tela
+  obstaculos = obstaculos.filter((o) => {
+    if (!o.dentroDaTela()) { o.destruir(); return false; }
+    return true;
+  });
+});
+`,
+  },
+
+  {
+    id: "pong-simples",
+    titulo: "Pong simples",
+    nivel: "Intermediário",
+    tags: ["toque", "física básica", "rebater"],
+    descricao: "Uma bolinha quica pela tela e você rebate com uma raquete que segue seu dedo.",
+    passos: [
+      "sgs.quandoToque() reage a toques na tela: aqui, move a raquete pro dedo.",
+      "Guardamos velocidade da bola em variáveis (vx, vy) e invertemos ao bater na parede.",
+      "Quando a bola passa da raquete, o jogo termina.",
+    ],
+    codigo: `// Pong simples: toque na tela pra mover a raquete
+
+sgs.fundo("#14161F");
+
+const raquete = sgs.criar({
+  forma: "retangulo",
+  x: 130, y: 580,
+  largura: 100, altura: 16,
+  cor: "#5EEAD4"
+});
+
+const bola = sgs.criar({
+  forma: "circulo",
+  x: 170, y: 300,
+  largura: 20, altura: 20,
+  cor: "#FFB648"
+});
+
+let vx = 3;
+let vy = 4;
+
+sgs.quandoToque((x) => {
+  raquete.x = x - raquete.largura / 2;
+});
+
+sgs.aCadaQuadro(() => {
+  bola.mover(vx, vy);
+
+  // quica nas paredes laterais
+  if (bola.x <= 0 || bola.x + bola.largura >= sgs.tela.largura) vx *= -1;
+  // quica no topo
+  if (bola.y <= 0) vy *= -1;
+
+  // rebate na raquete
+  if (bola.colideCom(raquete) && vy > 0) {
+    vy *= -1;
+    sgs.som(660, 80);
+  }
+
+  // caiu da tela: fim de jogo
+  if (bola.y > sgs.tela.altura) {
+    sgs.fim("A bola caiu!");
+  }
+});
+`,
+  },
+];
+
+</script>
+
+<script>
+/* ============================================================
+   Assistente SGS — chat de ajuda usando a API gratuita
+   da Pollinations (sem chave, sem custo).
+   Endpoint compatível com o formato OpenAI:
+   https://text.pollinations.ai/openai
+   ============================================================ */
+
+const SGS_ASSISTENTE_ENDPOINT = "https://text.pollinations.ai/openai";
+
+const SGS_PROMPT_SISTEMA = `
+Você é o assistente do SimpleGameStudio (SGS), uma ferramenta para
+iniciantes criarem jogos 2D para celular escrevendo código simples
+em JavaScript, usando uma API em português chamada "sgs".
+
+Responda sempre em português do Brasil, de forma curta, animada e
+didática, como quem ajuda um colega que está aprendendo a programar
+pela primeira vez. Evite jargão desnecessário. Quando fizer sentido,
+mostre um trecho de código pronto para uso, dentro de um bloco de
+código markdown (crases triplas), usando SOMENTE os comandos abaixo.
+
+API disponível (objeto global "sgs"):
+- sgs.fundo(corHex) — pinta o fundo da tela.
+- sgs.criar({ forma, x, y, largura, altura, cor, texto/emoji, rotacao })
+  — cria um objeto. forma pode ser "retangulo", "circulo", "emoji" ou "texto".
+  Retorna um objeto com: .mover(dx, dy), .definirPosicao(x, y),
+  .colideCom(outroObjeto), .dentroDaTela(), .destruir(),
+  e as propriedades x, y, largura, altura, cor, rotacao, visivel.
+- sgs.quandoTecla("esquerda" | "direita" | "cima" | "baixo" | "espaco", fn)
+  — chama fn() a cada quadro enquanto a tecla está pressionada.
+- sgs.quandoToque(fn) — fn(x, y) é chamada quando a pessoa toca a tela.
+- sgs.aCadaQuadro(fn) — roda fn() em todo quadro do jogo (o "loop" principal).
+- sgs.pontuacao(valor?) — define ou lê a pontuação atual.
+- sgs.somarPontos(valor?) — soma à pontuação (padrão 1).
+- sgs.mostrarPontuacao(true|false) — mostra o placar na tela.
+- sgs.fim(mensagem) — encerra o jogo com uma mensagem.
+- sgs.aleatorio(min, max) — número inteiro aleatório.
+- sgs.timer(segundos, fn, repetir?) — chama fn depois de um tempo
+  (ou repetidamente, se repetir for true).
+- sgs.som(frequencia?, duracaoMs?, tipoOnda?) — toca um beep simples.
+- sgs.tela.largura e sgs.tela.altura — tamanho da tela (360 x 640).
+
+Regras importantes:
+- Nunca sugira bibliotecas externas, frameworks ou "import". É tudo
+  vanilla JS rodando dentro do motor sgs.
+- Nunca sugira editores de blocos (tipo Scratch). O SGS é código de
+  verdade, só que simples.
+- Se a pessoa pedir algo em 3D, explique com gentileza que o SGS
+  hoje é focado em jogos 2D, e que o suporte a 3D está nos planos.
+- Mantenha respostas objetivas: no máximo 2 parágrafos curtos de
+  explicação além do bloco de código.
+`.trim();
+
+let SGS_HISTORICO_CHAT = [];
+
+function sgsResetarHistoricoChat() {
+  SGS_HISTORICO_CHAT = [];
+}
+
+async function sgsEnviarMensagemAssistente(mensagemUsuario) {
+  SGS_HISTORICO_CHAT.push({ role: "user", content: mensagemUsuario });
+
+  const mensagens = [
+    { role: "system", content: SGS_PROMPT_SISTEMA },
+    ...SGS_HISTORICO_CHAT.slice(-10), // mantém só as últimas trocas
+  ];
+
+  const controlador = new AbortController();
+  const tempoLimite = setTimeout(() => controlador.abort(), 25000);
+
+  try {
+    const resposta = await fetch(SGS_ASSISTENTE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "openai",
+        messages: mensagens,
+        seed: Math.floor(Math.random() * 100000),
+      }),
+      signal: controlador.signal,
+    });
+
+    clearTimeout(tempoLimite);
+
+    if (!resposta.ok) {
+      throw new Error("Resposta da API: " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+    const texto =
+      dados?.choices?.[0]?.message?.content?.trim() ||
+      "Hmm, não consegui pensar em uma resposta agora. Pode tentar reformular?";
+
+    SGS_HISTORICO_CHAT.push({ role: "assistant", content: texto });
+    return { ok: true, texto };
+  } catch (erro) {
+    clearTimeout(tempoLimite);
+    const motivo =
+      erro.name === "AbortError"
+        ? "A resposta demorou demais e foi cancelada."
+        : "Não consegui falar com o assistente agora.";
+    return {
+      ok: false,
+      texto:
+        motivo +
+        " Verifique sua internet e tente de novo em alguns segundos. " +
+        "Enquanto isso, dá uma olhada na aba Tutoriais!",
+    };
+  }
+}
+
+/* ------------------------------------------------------------
+   Extrai blocos de código markdown de uma resposta, para
+   oferecer o botão "Inserir no editor".
+   ------------------------------------------------------------ */
+function sgsExtrairBlocosDeCodigo(texto) {
+  const regex = /```(?:js|javascript)?\n([\s\S]*?)```/g;
+  const blocos = [];
+  let m;
+  while ((m = regex.exec(texto)) !== null) {
+    blocos.push(m[1].trim());
+  }
+  return blocos;
+}
+
+</script>
+
+<script>
+/* ============================================================
+   SimpleGameStudio — app.js (versão arquivo único)
+   Costura o editor, o preview, os tutoriais e o assistente.
+   Nesta versão, o "preview.html" é montado em memória, então
+   tudo cabe em um único arquivo .html.
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  // ----------------------------------------------------------
+  // Referências
+  // ----------------------------------------------------------
+  const frame = document.getElementById("gameFrame");
+  const placeholder = document.getElementById("gamePlaceholder");
+  const consolePanel = document.getElementById("consolePanel");
+  const navBtns = document.querySelectorAll(".nav-btn");
+  const views = document.querySelectorAll(".view");
+
+  let ultimoCodigoExecutado = null;
+
+  // Código-fonte do motor (guardado num <script type="text/plain">
+  // pra não ser executado na página principal, só repassado pro iframe)
+  const motorCodigo = document.getElementById("sgs-engine-source").textContent;
+
+  // Documento mínimo que roda dentro do iframe isolado. Ele recebe o
+  // motor e o código do jogo por postMessage, então não precisamos
+  // de um arquivo preview.html separado.
+  const previewSkeleton = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;height:100%;background:#0B0D14;overflow:hidden;}</style></head><body>
+<script>
+window.addEventListener("message", function (ev) {
+  if (!ev.data || ev.data.origem !== "sgs-app") return;
+  if (ev.data.tipo === "carregar-motor") {
+    var el = document.createElement("script");
+    el.textContent = ev.data.motorCodigo;
+    document.body.appendChild(el);
+  } else if (ev.data.tipo === "executar") {
+    try {
+      var executarCodigoDoJogo = new Function("sgs", ev.data.codigo);
+      executarCodigoDoJogo(window.sgs);
+    } catch (erro) {
+      window.parent.postMessage(
+        { origem: "sgs-preview", tipo: "erro", dados: { mensagem: erro.message } },
+        "*"
+      );
+    }
+  }
+});
+window.parent.postMessage({ origem: "sgs-preview", tipo: "carregado" }, "*");
+<\/script>
+</body></html>`;
+
+  // ----------------------------------------------------------
+  // Editor (CodeMirror)
+  // ----------------------------------------------------------
+  const cm = CodeMirror.fromTextArea(document.getElementById("editor"), {
+    mode: "javascript",
+    lineNumbers: true,
+    indentUnit: 2,
+    tabSize: 2,
+    smartIndent: true,
+    lineWrapping: false,
+    matchBrackets: true,
+  });
+  cm.setValue(SGS_TUTORIAIS[0].codigo.trim());
+
+  document.getElementById("btnFormatar").addEventListener("click", function () {
+    cm.operation(function () {
+      for (let i = 0; i < cm.lineCount(); i++) cm.indentLine(i, "smart");
+    });
+  });
+
+  document.getElementById("btnNovo").addEventListener("click", function () {
+    const ok = confirm("Começar um projeto novo? Isso vai apagar o código atual do editor.");
+    if (!ok) return;
+    cm.setValue('// Seu novo jogo começa aqui!\n\nsgs.fundo("#14161F");\n\n');
+    cm.focus();
+    switchView("codigo");
+  });
+
+  // ----------------------------------------------------------
+  // Navegação por abas
+  // ----------------------------------------------------------
+  function switchView(nome) {
+    navBtns.forEach((b) => b.classList.toggle("active", b.dataset.view === nome));
+    views.forEach((v) => v.classList.toggle("active", v.id === "view-" + nome));
+    if (nome === "codigo") setTimeout(() => cm.refresh(), 50);
+  }
+
+  navBtns.forEach((btn) => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById("btnIrParaCodigo").addEventListener("click", () => switchView("codigo"));
+
+  // ----------------------------------------------------------
+  // Console (saída do jogo)
+  // ----------------------------------------------------------
+  function limparConsole() {
+    consolePanel.innerHTML = "";
+  }
+
+  function logConsole(mensagem, ehErro) {
+    if (consolePanel.querySelector(".console-empty")) consolePanel.innerHTML = "";
+    const linha = document.createElement("div");
+    linha.className = "console-line" + (ehErro ? " err" : "");
+    linha.textContent = mensagem;
+    consolePanel.appendChild(linha);
+    consolePanel.scrollTop = consolePanel.scrollHeight;
+    while (consolePanel.children.length > 60) {
+      consolePanel.removeChild(consolePanel.firstChild);
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Executar / Reiniciar o jogo
+  // ----------------------------------------------------------
+  function executarCodigo(codigo) {
+    ultimoCodigoExecutado = codigo;
+    limparConsole();
+    placeholder.style.display = "none";
+    frame.style.visibility = "hidden";
+    // recarrega o iframe do zero: garante um motor "limpo" a cada execução
+    frame.srcdoc = previewSkeleton;
+  }
+
+  window.addEventListener("message", function (ev) {
+    if (!frame.contentWindow || ev.source !== frame.contentWindow) return;
+    if (!ev.data || ev.data.origem !== "sgs-preview") return;
+
+    const tipo = ev.data.tipo;
+    if (tipo === "carregado") {
+      // o documento do iframe está pronto: manda o motor pra dentro dele
+      frame.contentWindow.postMessage(
+        { origem: "sgs-app", tipo: "carregar-motor", motorCodigo: motorCodigo },
+        "*"
+      );
+    } else if (tipo === "pronto") {
+      // o motor terminou de carregar (sinal vindo do próprio engine.js):
+      // agora sim manda o código do jogo pra ser executado
+      frame.contentWindow.postMessage(
+        { origem: "sgs-app", tipo: "executar", codigo: ultimoCodigoExecutado },
+        "*"
+      );
+      frame.style.visibility = "visible";
+    } else if (tipo === "log") {
+      logConsole(ev.data.dados.mensagem, false);
+    } else if (tipo === "erro") {
+      logConsole("Erro: " + ev.data.dados.mensagem, true);
+    } else if (tipo === "fim") {
+      logConsole("Fim de jogo — " + ev.data.dados.mensagem, false);
+    }
+  });
+
+  document.getElementById("btnExecutar").addEventListener("click", function () {
+    const codigo = cm.getValue();
+    executarCodigo(codigo);
+    switchView("jogo");
+  });
+
+  document.getElementById("btnReiniciar").addEventListener("click", function () {
+    if (ultimoCodigoExecutado === null) {
+      logConsole("Escreva um código na aba Código e toque em Executar primeiro.", true);
+      return;
+    }
+    executarCodigo(ultimoCodigoExecutado);
+  });
+
+  // ----------------------------------------------------------
+  // Tutoriais
+  // ----------------------------------------------------------
+  const listaTutoriais = document.getElementById("listaTutoriais");
+  const tutorialDetail = document.getElementById("tutorialDetail");
+  let tutorialSelecionado = null;
+
+  function renderizarTutoriais() {
+    SGS_TUTORIAIS.forEach((tut) => {
+      const card = document.createElement("div");
+      card.className = "tutorial-card";
+      card.tabIndex = 0;
+      card.innerHTML = `
+        <div class="tutorial-card-top">
+          <h3>${tut.titulo}</h3>
+          <span class="tutorial-level">${tut.nivel}</span>
+        </div>
+        <p>${tut.descricao}</p>
+        <div class="tutorial-tags">
+          ${tut.tags.map((t) => `<span class="tutorial-tag">${t}</span>`).join("")}
+        </div>
+      `;
+      card.addEventListener("click", () => abrirDetalheTutorial(tut));
+      listaTutoriais.appendChild(card);
+    });
+  }
+
+  function abrirDetalheTutorial(tut) {
+    tutorialSelecionado = tut;
+    document.getElementById("detalheNivel").textContent = tut.nivel;
+    document.getElementById("detalheTitulo").textContent = tut.titulo;
+    const passosEl = document.getElementById("detalhePassos");
+    passosEl.innerHTML = "";
+    tut.passos.forEach((passo, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="num">${i + 1}</span><span>${passo}</span>`;
+      passosEl.appendChild(li);
+    });
+    tutorialDetail.classList.add("open");
+  }
+
+  function fecharDetalheTutorial() {
+    tutorialDetail.classList.remove("open");
+  }
+
+  document.getElementById("btnFecharTutorial").addEventListener("click", fecharDetalheTutorial);
+  tutorialDetail.addEventListener("click", function (ev) {
+    if (ev.target === tutorialDetail) fecharDetalheTutorial();
+  });
+
+  document.getElementById("btnCarregarTutorial").addEventListener("click", function () {
+    if (!tutorialSelecionado) return;
+    const ok = confirm('Carregar "' + tutorialSelecionado.titulo + '"? Isso substitui o código atual do editor.');
+    if (!ok) return;
+    cm.setValue(tutorialSelecionado.codigo.trim());
+    fecharDetalheTutorial();
+    switchView("codigo");
+  });
+
+  renderizarTutoriais();
+
+  // ----------------------------------------------------------
+  // Assistente (chat)
+  // ----------------------------------------------------------
+  const chatScroll = document.getElementById("chatScroll");
+  const chatInput = document.getElementById("chatInput");
+  const btnEnviarChat = document.getElementById("btnEnviarChat");
+
+  function mensagemBoasVindas() {
+    const div = document.createElement("div");
+    div.className = "msg bot";
+    div.textContent =
+      "Oi! Eu ajudo com o código dos seus jogos. Pode perguntar coisas " +
+      'como "como faço o personagem pular?" ou colar um trecho que deu erro.';
+    chatScroll.appendChild(div);
+  }
+
+  function renderizarMensagemBot(texto) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg bot";
+
+    const regex = /```(?:js|javascript)?\n?([\s\S]*?)```/g;
+    let ultimoIndice = 0;
+    let encontrouAlgo = false;
+    let m;
+
+    while ((m = regex.exec(texto)) !== null) {
+      encontrouAlgo = true;
+      const antes = texto.slice(ultimoIndice, m.index).trim();
+      if (antes) {
+        const p = document.createElement("div");
+        p.textContent = antes;
+        wrapper.appendChild(p);
+      }
+      const codigo = m[1].trim();
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.textContent = codigo;
+      pre.appendChild(code);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement("button");
+      btn.className = "btn btn-sm btn-primary insert-btn";
+      btn.textContent = "Inserir no editor";
+      btn.addEventListener("click", function () {
+        cm.setValue(codigo);
+        switchView("codigo");
+      });
+      wrapper.appendChild(btn);
+
+      ultimoIndice = regex.lastIndex;
+    }
+
+    const resto = texto.slice(ultimoIndice).trim();
+    if (resto || !encontrouAlgo) {
+      const p = document.createElement("div");
+      p.textContent = resto || texto;
+      wrapper.appendChild(p);
+    }
+
+    chatScroll.appendChild(wrapper);
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
+  function mostrarDigitando() {
+    const div = document.createElement("div");
+    div.className = "msg bot typing";
+    div.id = "indicadorDigitando";
+    div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+    chatScroll.appendChild(div);
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
+  function removerDigitando() {
+    const el = document.getElementById("indicadorDigitando");
+    if (el) el.remove();
+  }
+
+  async function enviarPergunta(texto) {
+    if (!texto || !texto.trim()) return;
+
+    const msgUser = document.createElement("div");
+    msgUser.className = "msg user";
+    msgUser.textContent = texto;
+    chatScroll.appendChild(msgUser);
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+
+    chatInput.value = "";
+    mostrarDigitando();
+
+    const resultado = await sgsEnviarMensagemAssistente(texto);
+    removerDigitando();
+    renderizarMensagemBot(resultado.texto);
+  }
+
+  btnEnviarChat.addEventListener("click", function () {
+    enviarPergunta(chatInput.value);
+  });
+
+  chatInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      enviarPergunta(chatInput.value);
+    }
+  });
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", function () {
+      enviarPergunta(chip.dataset.msg);
+    });
+  });
+
+  mensagemBoasVindas();
+
+  // refresh do CodeMirror ao iniciar (corrige bug visual de altura 0)
+  setTimeout(() => cm.refresh(), 100);
+})();
+
+</script>
+</body>
+</html>
